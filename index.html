@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini tanfolyam: Moodle tesztkérdések exportálása (XML) + import SkillToolkit Live-ba</title>
+  <style>
+    :root{--bg:#0b0f14;--card:#121823;--text:#e8edf5;--muted:#a7b3c6;--accent:#6aa7ff;--ok:#38d39f;--warn:#ffcc66;--bad:#ff6b6b;}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#0e1520);color:var(--text);line-height:1.45}
+    header{padding:28px 16px 10px;max-width:980px;margin:0 auto}
+    h1{margin:0 0 8px;font-size:22px}
+    p{margin:10px 0;color:var(--muted)}
+    .wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+    .grid{display:grid;gap:14px;grid-template-columns:1fr}
+    @media(min-width:900px){.grid{grid-template-columns:1.2fr .8fr}}
+    .card{background:rgba(18,24,35,.88);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px}
+    h2{margin:0 0 10px;font-size:18px}
+    h3{margin:14px 0 8px;font-size:15px}
+    .pill{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);color:var(--muted);font-size:12px}
+    .steps{counter-reset:step}
+    .step{display:flex;gap:12px;padding:12px;border-radius:12px;border:1px dashed rgba(255,255,255,.14);margin:10px 0;background:rgba(255,255,255,.03)}
+    .step:before{
+      counter-increment:step;
+      content:counter(step);
+      min-width:28px;height:28px;border-radius:10px;
+      display:flex;align-items:center;justify-content:center;
+      background:rgba(106,167,255,.16);border:1px solid rgba(106,167,255,.35);color:var(--text);font-weight:700
+    }
+    ul{margin:8px 0 0 18px;color:var(--muted)}
+    code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    pre{margin:10px 0;padding:12px;border-radius:12px;background:#0a0f17;border:1px solid rgba(255,255,255,.08);overflow:auto}
+    .note{padding:12px;border-radius:12px;background:rgba(56,211,159,.10);border:1px solid rgba(56,211,159,.25)}
+    .warn{padding:12px;border-radius:12px;background:rgba(255,204,102,.10);border:1px solid rgba(255,204,102,.25)}
+    .bad{padding:12px;border-radius:12px;background:rgba(255,107,107,.10);border:1px solid rgba(255,107,107,.25)}
+    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .btn{appearance:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--text);padding:10px 12px;border-radius:12px;cursor:pointer}
+    .btn:hover{border-color:rgba(106,167,255,.5)}
+    .muted{color:var(--muted)}
+    .divider{height:1px;background:rgba(255,255,255,.08);margin:14px 0}
+    .quiz label{display:block;margin:8px 0;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.03);cursor:pointer}
+    .quiz input{margin-right:10px}
+    .result{margin-top:10px;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.10);display:none}
+    .result.ok{display:block;border-color:rgba(56,211,159,.35);background:rgba(56,211,159,.10)}
+    .result.bad{display:block;border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.10)}
+    footer{max-width:980px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:12px}
+    a{color:var(--accent);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .twoCol{display:grid;grid-template-columns:1fr;gap:14px}
+    @media(min-width:900px){.twoCol{grid-template-columns:1fr 1fr}}
+    .badge{display:inline-block;margin:6px 6px 0 0;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);font-size:12px;color:var(--muted)}
+  </style>
+</head>
+
+<body>
+<header>
+  <span class="pill">Mini tanfolyam • Kezdőknek • Moodle XML export + SkillToolkit import</span>
+  <h1>Moodle tesztkérdések exportálása Moodle XML-be, majd import SkillToolkit Live-ba</h1>
+  <p>
+    Cél: a Moodle <strong>Kérdésbankból</strong> kérdéseket <strong>Moodle XML</strong> formátumban kiexportálni,
+    majd a SkillToolkit Live! <strong>KérdésGyár Varázslóval</strong> betölteni a kérdésadatbázisba.
+  </p>
+</header>
+
+<div class="wrap">
+
+  <div class="grid">
+    <section class="card">
+      <h2>0) Amit érdemes előre tudni</h2>
+
+      <div class="note">
+        <strong>Fontos:</strong> Moodle-ben az export jellemzően <strong>kategória</strong> alapján történik.
+        Tehát a stabil módszer: <em>kérdéseket beteszel egy kategóriába</em> → <em>azt a kategóriát exportálod</em>.
+      </div>
+
+      <h3>Mit fogsz a végén kapni?</h3>
+      <ul>
+        <li>1 db <code>.xml</code> fájlt (Moodle XML), ami több kérdést is tartalmazhat.</li>
+        <li>SkillToolkitben import után: kérdések egyedi kóddal (pl. CUP0001...), pontszámmal, meta-val.</li>
+      </ul>
+
+      <div class="divider"></div>
+
+      <h3>Gyors “szótár” (kezdőknek)</h3>
+      <ul>
+        <li><strong>Kérdésbank</strong>: itt tárolja a Moodle a kérdéseket.</li>
+        <li><strong>Kategória</strong>: mappa-szerű rendezés a kérdésbankban.</li>
+        <li><strong>Moodle XML</strong>: export/import formátum.</li>
+        <li><strong>KérdésGyár Varázsló</strong>: SkillToolkit eszköz Moodle kérdések betöltésére.</li>
+      </ul>
+    </section>
+
+    <aside class="card">
+      <h2>Mini ellenőrző lista</h2>
+      <ul>
+        <li>Moodle-ben van szerkesztő tanári jogod?</li>
+        <li>SkillToolkitben elérhető a „KérdésGyár Varázsló” menüpont?</li>
+        <li>Van kéznél az exportált <code>.xml</code> fájl?</li>
+      </ul>
+      <div class="warn" style="margin-top:12px">
+        Ha valamelyik menüpont hiányzik, az legtöbbször jogosultság vagy modul-engedélyezés kérdés.
+      </div>
+    </aside>
+  </div>
+
+  <section class="card">
+    <h2>1) Belépés a Kérdésbankba (Moodle)</h2>
+    <div class="steps">
+      <div class="step">
+        <div>
+          <strong>Nyisd meg a kurzust</strong>, amelyikben a tesztkérdések vannak.
+        </div>
+      </div>
+
+      <div class="step">
+        <div>
+          Keresd meg a menüben a <strong>Kérdésbank</strong> pontot.
+          <ul>
+            <li>Előfordulhat a <kbd>More / További</kbd> menü alatt.</li>
+            <li>Néha a <kbd>Kurzus adminisztráció</kbd> résznél találod.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step">
+        <div>
+          Nyisd meg a <strong>Kérdések</strong> listát (Questions).
+          <div class="muted">Itt látod a kérdések listáját pipákkal.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2) Kérdések összegyűjtése egy export-kategóriába (Moodle)</h2>
+    <p>
+      A stabil módszer: hozz létre egy külön kategóriát (pl. <code>ST_export</code>),
+      oda mozgatod a kiválasztott kérdéseket, majd ezt a kategóriát exportálod.
+    </p>
+
+    <div class="steps">
+      <div class="step">
+        <div>
+          <strong>Hozz létre új kategóriát</strong> (Kategóriák / Categories).
+          <ul>
+            <li>Új kategória neve: <code>ST_export</code> vagy <code>Digitális_rutinok_export</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step">
+        <div>
+          Menj vissza a <strong>Kérdések</strong> listára, és <strong>pipáld ki</strong> az exportálni kívánt kérdéseket.
+          <div class="muted">Példa: CUP0001, CUP0002.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div>
+          A lista alján a <strong>“A kijelöltekkel / With selected…”</strong> legördülőben válaszd:
+          <strong>Áthelyezés / Move to…</strong>
+          <ul>
+            <li>Célkategória: <code>ST_export</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Miért jó ez?</strong> Így nem keveredik más kérdésekkel, és később is gyorsan újraexportálható.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>3) Exportálás Moodle XML formátumba (Moodle)</h2>
+
+    <div class="steps">
+      <div class="step">
+        <div>
+          Kérdésbank → <strong>Export / Exportálás</strong>.
+        </div>
+      </div>
+
+      <div class="step">
+        <div>
+          Formátum: <strong>Moodle XML format</strong>.
+        </div>
+      </div>
+
+      <div class="step">
+        <div>
+          <strong>Kategória:</strong> válaszd az export-kategóriát (pl. <code>ST_export</code>).
+        </div>
+      </div>
+
+      <div class="step">
+        <div>
+          (Opcionális) „<strong>Kategória kiírása állományba</strong>”:
+          <ul>
+            <li>Ha szeretnéd, hogy a kategória információ átmenjen meta-ként, kapcsold be.</li>
+            <li>Ha nem szeretnéd meta mezőbe, kapcsold ki.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step">
+        <div>
+          <strong>Export</strong> → letöltődik a <code>.xml</code> fájl.
+        </div>
+      </div>
+    </div>
+
+    <h3>Gyors ellenőrzés a fájlon</h3>
+    <ul>
+      <li>Nyisd meg a letöltött XML-t, és keress rá a kérdés címére (<kbd>Ctrl</kbd> + <kbd>F</kbd>).</li>
+    </ul>
+
+    <pre><code>&lt;question type="multichoice"&gt;
+  &lt;name&gt;&lt;text&gt;CUP0001 ...&lt;/text&gt;&lt;/name&gt;
+  ...
+&lt;/question&gt;</code></pre>
+  </section>
+
+  <section class="card">
+    <h2>4) Gyors hibaelhárítás (Moodle export)</h2>
+
+    <div class="bad">
+      <strong>“Nem találom a Kérdésbankot.”</strong><br />
+      Valószínűleg nincs jogosultságod (nem szerkesztő tanár), vagy nem a megfelelő kurzusban vagy.
+    </div>
+
+    <div class="warn" style="margin-top:12px">
+      <strong>“Csak egy kérdés került az XML-be.”</strong><br />
+      Ellenőrizd, hogy minden exportálandó kérdés ugyanabban a kategóriában van-e, és exportnál azt választottad-e.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>5) Mini gyakorló feladat (2 perc)</h2>
+    <p class="muted">Cél: gyakorold a “kategória → export” gondolkodást.</p>
+
+    <ol class="muted">
+      <li>Hozz létre egy <code>GYAKORLAT_EXPORT</code> kategóriát.</li>
+      <li>Mozgass bele 2 kérdést.</li>
+      <li>Exportáld Moodle XML-be.</li>
+      <li>Nyisd meg az XML-t és keress rá a kérdés címére (<kbd>Ctrl</kbd> + <kbd>F</kbd>).</li>
+    </ol>
+
+    <div class="divider"></div>
+
+    <h3>Mini kvíz</h3>
+    <form class="quiz" id="quiz">
+      <p><strong>Kérdés:</strong> Hogyan tudsz két kiválasztott kérdést egy XML-be kiexportálni a legbiztosabban?</p>
+
+      <label><input type="radio" name="q1" value="a"> Kijelölöm a két kérdést, és van egy “Export selected” gomb.</label>
+      <label><input type="radio" name="q1" value="b"> Létrehozok egy külön kategóriát, oda mozgatom őket, majd azt a kategóriát exportálom.</label>
+      <label><input type="radio" name="q1" value="c"> Egyesével exportálom őket, majd Word-ben összemásolom.</label>
+
+      <div class="row">
+        <button type="button" class="btn" onclick="checkQuiz()">Ellenőrzés</button>
+        <span class="muted">Válasz után kapsz visszajelzést.</span>
+      </div>
+
+      <div id="ok" class="result ok"><strong>Helyes.</strong> Moodle-ben az export tipikusan kategória-alapú, ezért a “kategória → export” a stabil módszer.</div>
+      <div id="bad" class="result bad"><strong>Nem ez.</strong> Próbáld újra: a legbiztosabb a kérdések kategóriába rendezése, majd az export.</div>
+    </form>
+
+    <script>
+      function checkQuiz(){
+        const v = document.querySelector('input[name="q1"]:checked')?.value;
+        document.getElementById('ok').className = 'result';
+        document.getElementById('bad').className = 'result';
+        if(v === 'b'){
+          document.getElementById('ok').className = 'result ok';
+        } else {
+          document.getElementById('bad').className = 'result bad';
+        }
+      }
+    </script>
+  </section>
+
+  <section class="card">
+    <h2>6) Gyors jegyzet (Moodle export összefoglaló)</h2>
+    <pre><code>1) Kurzus → Kérdésbank → Kategóriák → új kategória: ST_export
+2) Kérdések → pipáld ki a kérdéseket → With selected… → Move to… → ST_export
+3) Kérdésbank → Export → Moodle XML → Category: ST_export → Export
+4) Letöltött .xml ellenőrzés: Ctrl+F a kérdés címére</code></pre>
+  </section>
+
+  <!-- ÚJ RÉSZ: SKILLTOOLKIT IMPORT -->
+  <section class="card">
+    <h2>7) Import a SkillToolkit Live-ba (KérdésGyár Varázsló)</h2>
+
+    <div class="twoCol">
+      <div class="note">
+        <strong>Mit csinál a Varázsló?</strong><br />
+        A Moodle XML kérdéseket átkonvertálja és betölti a SkillToolkit Live tananyagszerkesztő moduljába / kérdésadatbázisába.
+        Jelenleg jellemzően ezek mennek át: feleletválasztós (multichoice), igaz-hamis (truefalse), párosítás (matching).
+      </div>
+
+      <div class="warn">
+        <strong>Mire készülj előre?</strong>
+        <div class="badge">Kezedben a .xml fájl</div>
+        <div class="badge">Kérdéskód-stratégia</div>
+        <div class="badge">Pontszám beállítás</div>
+        <ul>
+          <li><strong>Kérdéskód</strong>: Moodle IDnumber vagy automatikus generálás.</li>
+          <li><strong>Pontozás</strong>: importált pont / fix pont / típus alapján.</li>
+          <li><strong>Meta (kategória)</strong>: akarod-e a Moodle kategóriát átvinni meta mezőbe.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>7.1 Hol találod a KérdésGyár Varázslót?</h3>
+    <p class="muted">
+      A menü elnevezése rendszerenként kicsit eltér. Tipikus helyek:
+      <strong>Tesztkérdések / Kérdés adatbázis / Import / KérdésGyár Varázsló</strong>.
+    </p>
+
+    <h3>7.2 Import lépésről lépésre</h3>
+    <div class="steps">
+      <div class="step">
+        <div>
+          Nyisd meg a <strong>SkillToolkit Live</strong> admin/szerkesztő felületet, és menj a <strong>KérdésGyár Varázsló</strong> menüpontra.
+        </div>
+      </div>
+
+      <div class="step">
+        <div>
+          <strong>Fájl kiválasztása:</strong> tallózd be a Moodle-ből exportált <code>.xml</code> fájlt.
+          <div class="muted">Ez legyen az a fájl, amelyik több kérdést tartalmaz (pl. ST_export kategória).</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div>
+          <strong>Kérdés azonosítók (kódok) beállítása:</strong>
+          <ul>
+            <li>Ha a Moodle-ben töltöttél <code>IDnumber</code>-t, a Varázsló azt fogja használni.</li>
+            <li>Ha nincs IDnumber, a Varázsló generál: <strong>Előtag</strong> + <strong>sorszám</strong>.</li>
+          </ul>
+          <div class="muted">
+            Tipp: akkor is adj meg Előtagot és Induló sorszámot, ha van IDnumber, hogy ne álljon le import, ha valami kérdésben mégis hiányzik.
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div>
+          <strong>Pontszám generálás</strong> (válassz egyet):
+          <ul>
+            <li><strong>Importált fájl alapján</strong>: Moodle Defaultgrade jön át.</li>
+            <li><strong>Fixen megadott érték</strong>: minden kérdés ugyanannyi pont (pl. 1).</li>
+            <li><strong>Típus alapján automatikusan</strong>: a rendszer kérdéstípus alapján ad pontot.</li>
+          </ul>
+          <div class="muted">Kezdőknek: ha a Moodle-ben rendben van a pontozás, válaszd az “Importált fájl alapján”-t. Ha nem, válassz “Fix” (pl. 1 pont).</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div>
+          Indítsd el a <strong>Betöltés / Import</strong> műveletet.
+          <div class="muted">
+            Ha a Varázsló nem támogatott kérdéstípust talál, azt kihagyhatja, és a végén összegző üzenetet ad.
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div>
+          Import után menj a <strong>Kérdés adatbázis</strong> listára, és ellenőrizd:
+          <ul>
+            <li>megjelentek-e a kérdések kóddal (pl. CUP0001...)</li>
+            <li>helyes-e a pontszám</li>
+            <li>látszik-e meta (ha használtad)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h3>7.3 Mini ellenőrzés (hogy biztosan jó lett)</h3>
+    <div class="steps">
+      <div class="step">
+        <div>
+          Nyiss meg egy importált kérdést, és nézd meg:
+          <ul>
+            <li>a válaszlehetőségek megvannak-e</li>
+            <li>a helyes válasz jelölése átjött-e</li>
+            <li>szövegformázás rendben van-e</li>
+          </ul>
+        </div>
+      </div>
+      <div class="step">
+        <div>
+          Ha vannak képek / speciális karakterek, ellenőrizd a megjelenítést (ezek szoktak a leggyakrabban eltérni).
+        </div>
+      </div>
+    </div>
+
+    <div class="note">
+      <strong>Mi kell még tőled?</strong><br />
+      Általában semmi extra. A legfontosabb döntés az: <em>IDnumber-t használsz-e kódként</em>, és <em>pontozást honnan vegyen</em>.
+      Ha ezt tisztázod, a többi “kattintgatós” import.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>8) Gyors hibaelhárítás (SkillToolkit import)</h2>
+
+    <div class="warn">
+      <strong>“Nem importál minden kérdést.”</strong><br />
+      Lehetséges okok:
+      <ul>
+        <li>nem támogatott Moodle kérdéstípus</li>
+        <li>hibás/hiányos XML struktúra</li>
+        <li>valamelyik kérdésnél hiányzik az azonosító (IDnumber) ÉS nem adtál meg előtag/sorszám beállítást</li>
+      </ul>
+    </div>
+
+    <div class="warn" style="margin-top:12px">
+      <strong>“A kérdéskódok összevissza lettek.”</strong><br />
+      Tipp: használj konzisztens stratégiát:
+      <ul>
+        <li>vagy minden kérdésnél töltsd ki Moodle-ben az <code>IDnumber</code>-t (pl. CUP0001...)</li>
+        <li>vagy hagyd üresen, és importnál használj előtagot (pl. CUP) + induló sorszámot (pl. 1)</li>
+      </ul>
+    </div>
+
+    <div class="bad" style="margin-top:12px">
+      <strong>“Kategóriák/Meta nem úgy jelent meg, ahogy vártam.”</strong><br />
+      Ha a meta mezőt nem akarod tölteni: exportkor ne pipáld be a „Kategória kiírása állományba” opciót.
+      Ha akarod: pipáld be.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>9) Gyors jegyzet (Moodle → SkillToolkit teljes folyamat)</h2>
+    <pre><code>Moodle:
+1) Kérdésbank → Kategóriák → ST_export
+2) Kérdések → kijelöl → Move to… → ST_export
+3) Export → Moodle XML → ST_export → Export
+
+SkillToolkit:
+4) KérdésGyár Varázsló → .xml kiválaszt
+5) Előtag + induló sorszám (akkor is, ha van IDnumber)
+6) Pontozás mód kiválaszt
+7) Betöltés
+8) Kérdés adatbázisban ellenőrzés</code></pre>
+  </section>
+
+</div>
+
+<footer>
+  <div>Verzió: 1.1 • Tartalom: Moodle export + SkillToolkit Live KérdésGyár Varázsló import (kezdőknek).</div>
+</footer>
+</body>
+</html>
