@@ -281,8 +281,8 @@
   <section class="card">
     <h2>6) Gyors jegyzet (Moodle export összefoglaló)</h2>
     <pre><code>1) Kurzus → Kérdésbank → Kategóriák → új kategória: ST_export
-2) Kérdések → pipáld ki a kérdéseket → With selected… → Move to… → ST_export
-3) Kérdésbank → Export → Moodle XML → Category: ST_export → Export
+2) Kérdések → kijelöl → With selected… → Move to… → ST_export
+3) Export → Moodle XML → ST_export → Export
 4) Letöltött .xml ellenőrzés: Ctrl+F a kérdés címére</code></pre>
   </section>
 
@@ -294,7 +294,7 @@
       <div class="note">
         <strong>Mit csinál a Varázsló?</strong><br />
         A Moodle XML kérdéseket átkonvertálja és betölti a SkillToolkit Live tananyagszerkesztő moduljába / kérdésadatbázisába.
-        Jelenleg jellemzően ezek mennek át: feleletválasztós (multichoice), igaz-hamis (truefalse), párosítás (matching).
+        Jelenleg tipikusan ezek mennek át: feleletválasztós (multichoice), igaz-hamis (truefalse), párosítás (matching).
       </div>
 
       <div class="warn">
@@ -310,17 +310,23 @@
       </div>
     </div>
 
-    <h3>7.1 Hol találod a KérdésGyár Varázslót?</h3>
+    <h3>7.1 Hol találod a KérdésGyár Varázslót? (pontos útvonal)</h3>
+    <div class="note">
+      <strong>Útvonal a felületen:</strong><br />
+      Bal menü → <strong>Szerkesztő modul</strong> (kattint) → felső menü ikonok →
+      <strong>Kérdés adatbázis</strong> (kattint) → <strong>Varázspálca ikon</strong> →
+      <strong>KérdésGyár Varázsló</strong> (kattint)
+    </div>
     <p class="muted">
-      A menü elnevezése rendszerenként kicsit eltér. Tipikus helyek:
-      <strong>Tesztkérdések / Kérdés adatbázis / Import / KérdésGyár Varázsló</strong>.
+      Tipp: ha a varázspálca ikonra viszed az egeret, gyakran megjelenik a tooltip felirat (pl. „KérdésGyár Varázsló”).
+      Ha nem látod, ellenőrizd, hogy valóban a <strong>Kérdés adatbázis</strong> nézetben vagy-e.
     </p>
 
     <h3>7.2 Import lépésről lépésre</h3>
     <div class="steps">
       <div class="step">
         <div>
-          Nyisd meg a <strong>SkillToolkit Live</strong> admin/szerkesztő felületet, és menj a <strong>KérdésGyár Varázsló</strong> menüpontra.
+          Nyisd meg a <strong>KérdésGyár Varázslót</strong> a fenti útvonalon.
         </div>
       </div>
 
@@ -339,7 +345,8 @@
             <li>Ha nincs IDnumber, a Varázsló generál: <strong>Előtag</strong> + <strong>sorszám</strong>.</li>
           </ul>
           <div class="muted">
-            Tipp: akkor is adj meg Előtagot és Induló sorszámot, ha van IDnumber, hogy ne álljon le import, ha valami kérdésben mégis hiányzik.
+            Tipp: akkor is adj meg Előtagot és Induló sorszámot, ha van IDnumber, hogy ne álljon le import,
+            ha valami kérdésben mégis hiányzik.
           </div>
         </div>
       </div>
@@ -352,7 +359,10 @@
             <li><strong>Fixen megadott érték</strong>: minden kérdés ugyanannyi pont (pl. 1).</li>
             <li><strong>Típus alapján automatikusan</strong>: a rendszer kérdéstípus alapján ad pontot.</li>
           </ul>
-          <div class="muted">Kezdőknek: ha a Moodle-ben rendben van a pontozás, válaszd az “Importált fájl alapján”-t. Ha nem, válassz “Fix” (pl. 1 pont).</div>
+          <div class="muted">
+            Kezdőknek: ha a Moodle-ben rendben van a pontozás, válaszd az “Importált fájl alapján”-t.
+            Ha nem biztos, válassz “Fix” (pl. 1 pont).
+          </div>
         </div>
       </div>
 
@@ -440,17 +450,18 @@
 3) Export → Moodle XML → ST_export → Export
 
 SkillToolkit:
-4) KérdésGyár Varázsló → .xml kiválaszt
-5) Előtag + induló sorszám (akkor is, ha van IDnumber)
-6) Pontozás mód kiválaszt
-7) Betöltés
-8) Kérdés adatbázisban ellenőrzés</code></pre>
+4) Bal menü → Szerkesztő modul → felső ikonok → Kérdés adatbázis → varázspálca → KérdésGyár Varázsló
+5) .xml kiválaszt
+6) Előtag + induló sorszám (akkor is, ha van IDnumber)
+7) Pontozás mód kiválaszt
+8) Betöltés
+9) Kérdés adatbázisban ellenőrzés</code></pre>
   </section>
 
 </div>
 
 <footer>
-  <div>Verzió: 1.1 • Tartalom: Moodle export + SkillToolkit Live KérdésGyár Varázsló import (kezdőknek).</div>
+  <div>Verzió: 1.2 • Tartalom: Moodle export + SkillToolkit Live KérdésGyár Varázsló import (kezdőknek).</div>
 </footer>
 </body>
 </html>
